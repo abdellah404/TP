@@ -8,10 +8,10 @@ L’interface présente jusqu’à dix titres du fournisseur sélectionné. Deez
 
 ## Architecture et communication réseau
 
-| Service    | Responsabilité                                                                                 | Accès                                                                       |
-| ---------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `frontend` | Nginx sert l’interface HTML, CSS et JavaScript et relaie les requêtes vers l’API.              | Le port `80` du conteneur est publié sur le port `3000` de la machine hôte. |
-| `backend`  | Express sélectionne le fournisseur, interroge son API et renvoie le classement au format JSON. | Le port `3000` est accessible aux services du réseau Docker `musique`.      |
+| Service | Responsabilité | Accès |
+| --- | --- | --- |
+| `frontend` | Nginx sert l’interface HTML, CSS et JavaScript et relaie les requêtes vers l’API. | Le port `80` du conteneur est publié sur le port `3000` de la machine hôte. |
+| `backend` | Express sélectionne le fournisseur, interroge son API et renvoie le classement au format JSON. | Le port `3000` est accessible aux services du réseau Docker `musique`. |
 
 Les deux services rejoignent le réseau `musique`. Le navigateur appelle `/musiques` sur le frontend. Nginx transmet la requête à `http://backend:3000`. Docker résout le nom `backend` à partir du nom du service déclaré dans [compose.yaml](compose.yaml).
 
@@ -21,12 +21,12 @@ Les deux services rejoignent le réseau `musique`. Le navigateur appelle `/musiq
 
 Le stéréotype `« module »` désigne un fichier JavaScript. Les flèches en pointillés indiquent les dépendances entre modules et vers le type de données `Musique`.
 
-| Élément                                                        | Rôle                                                                                                                                      |
-| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `frontend/formulaire.js`                                       | Lance `chargerMusiques()` à l’ouverture de la page et à chaque changement de provider, puis affiche les titres reçus.                     |
-| `backend/server.js`                                            | Déclare la route `GET /musiques` et utilise la table `providers` pour retrouver le module correspondant au choix de l’utilisateur.        |
+| Élément | Rôle |
+| --- | --- |
+| `frontend/formulaire.js` | Lance `chargerMusiques()` à l’ouverture de la page et à chaque changement de provider, puis affiche les titres reçus. |
+| `backend/server.js` | Déclare la route `GET /musiques` et utilise la table `providers` pour retrouver le module correspondant au choix de l’utilisateur. |
 | `backend/providers/deezer.js` et `backend/providers/itunes.js` | Chaque module fournit l’URL de son classement et une fonction `normaliser(donnees)` qui convertit la réponse de son API au format commun. |
-| `Musique`                                                      | Décrit la structure d’un objet JSON avec les champs `position`, `titre`, `artiste`, `image` et `lien`.                                    |
+| `Musique` | Décrit la structure d’un objet JSON avec les champs `position`, `titre`, `artiste`, `image` et `lien`. |
 
 Le format commun permet à l’interface d’utiliser le même code d’affichage pour les deux fournisseurs.
 
