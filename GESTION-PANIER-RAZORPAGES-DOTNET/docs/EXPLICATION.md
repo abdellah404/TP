@@ -28,4 +28,4 @@
 - Les vues `.cshtml` affichent les produits et définissent les formulaires. Les PageModels `.cshtml.cs` reçoivent les requêtes GET et POST. Les formulaires POST utilisent le jeton antiforgery généré par Razor Pages.
 - `PanierService` centralise la lecture, la validation, la sérialisation et l’écriture du panier. À la lecture, il retire les lignes invalides, les doublons et les références à des produits supprimés.
 - `AppDbContext` donne accès au catalogue SQLite. [Program.cs](../Program.cs) enregistre le contexte et le service du panier dans l’injection de dépendances.
-- Le [diagramme de classes](ClassDiagram.puml) reprend ces relations.
+- Retrouvez les classes du panier et leurs méthodes dans le [diagramme et son index des fichiers C#](../README.md#diagramme-de-classes-uml).

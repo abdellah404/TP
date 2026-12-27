@@ -22,6 +22,52 @@ produits.db                       base SQLite
 
 Les anciennes pages `/Produits` et leurs modèles sont conservés. Les anciennes migrations SQL Server sont gardées comme archive, mais seules les migrations ProductGallery sont compilées.
 
+## Diagramme de classes UML
+
+[Ouvrir le projet modifiable dans StarUML](docs/ClassDiagram.mdj)
+
+[![Diagramme de classes UML de la galerie, du panier et du CRUD](docs/classes-galerie-panier.png)](docs/classes-galerie-panier.png)
+
+Les trois vues couvrent les PageModels et les types des dossiers `Services`, `Data` et `Models`. Les symboles `+`, `-` et `#` indiquent respectivement les membres publics, privés et protégés. `PageModel` et `DbContext` proviennent du framework.
+
+<details>
+<summary>Pages /Produits, contextes EF Core et modèles</summary>
+
+[![Diagramme de classes UML des pages /Produits](docs/classes-pages-produits.png)](docs/classes-pages-produits.png)
+
+[![Diagramme de classes UML des contextes EF Core et des modèles](docs/classes-contextes-modeles.png)](docs/classes-contextes-modeles.png)
+
+</details>
+
+### Retrouver une classe dans le code
+
+| Classe du diagramme | Fichier C# |
+|---|---|
+| `GalerieModel` | [Pages/Galerie.cshtml.cs](Pages/Galerie.cshtml.cs) |
+| `PanierModel`, `LigneAffichee` (type imbriqué) | [PanierModel](Pages/Panier.cshtml.cs#L9), [LigneAffichee](Pages/Panier.cshtml.cs#L14) |
+| `CrudModel` | [Pages/Crud.cshtml.cs](Pages/Crud.cshtml.cs) |
+| `IndexModel` de l’accueil | [Pages/Index.cshtml.cs](Pages/Index.cshtml.cs) |
+| `IProduitService` | [Services/IProduitService.cs](Services/IProduitService.cs) |
+| `ProduitService` | [Services/ProduitService.cs](Services/ProduitService.cs) |
+| `PanierService` | [Services/PanierService.cs](Services/PanierService.cs) |
+| `ImageService` | [Services/ImageService.cs](Services/ImageService.cs) |
+| `AppDbContext` | [Data/AppDbContext.cs](Data/AppDbContext.cs) |
+| `ApplicationDbContext` | [Data/ApplicationDbContext.cs](Data/ApplicationDbContext.cs) |
+| `Produit` | [Models/Produit.cs](Models/Produit.cs) |
+| `LignePanier` | [Models/LignePanier.cs](Models/LignePanier.cs) |
+| `Client` | [Models/Client.cs](Models/Client.cs) |
+| `Commande`, `LigneCommande` | [Commande](Models/Commande.cs#L3), [LigneCommande](Models/Commande.cs#L14) |
+| `RoleUtilisateur` | [Models/RoleUtilisateur.cs](Models/RoleUtilisateur.cs) |
+| `StatutCommande` | [Models/StatutCommande.cs](Models/StatutCommande.cs) |
+| `ErrorViewModel` | [Models/ErrorViewModel.cs](Models/ErrorViewModel.cs) |
+| `IndexModel` de `/Produits` | [Pages/Produits/Index.cshtml.cs](Pages/Produits/Index.cshtml.cs) |
+| `CreateModel` | [Pages/Produits/Create.cshtml.cs](Pages/Produits/Create.cshtml.cs) |
+| `EditModel` | [Pages/Produits/Edit.cshtml.cs](Pages/Produits/Edit.cshtml.cs) |
+| `DeleteModel` | [Pages/Produits/Delete.cshtml.cs](Pages/Produits/Delete.cshtml.cs) |
+| `DetailsModel` | [Pages/Produits/Details.cshtml.cs](Pages/Produits/Details.cshtml.cs) |
+
+Pour suivre l’ajout d’un produit au panier à l’oral, partez de `GalerieModel.OnPostAddToCart`, ouvrez `PanierService.Ajouter`, puis repérez l’écriture du cookie dans `PanierService.Sauver`. Le guide de présentation répertorie aussi les méthodes de lecture et de modification. [Présenter le panier à l’oral](docs/EXPLICATION.md)
+
 ## Communication
 
 ```mermaid

@@ -1,263 +1,254 @@
 @startuml
-title Gallery - catalogue et panier cookie
+title ProductGallery — diagramme de classes
 skinparam classAttributeIconSize 0
-skinparam linetype ortho
-skinparam packageStyle rectangle
 hide empty members
 
-package "Models" {
-  class Produit {
-    +int Id
-    +string Nom
-    +string Description
-    +decimal Prix
-    +string ImageUrl
-    +int Stock
-    +string Categorie
-    +bool EstDisponible(int quantite = 1)
-    +void RetirerDuStock(int quantite)
-    +void RestaurerStock(int quantite)
-    +string ObtenirSourceImage()
+package "Pages" {
+  class "GalerieModel" as GalerieModel {
+    +Produits : List~Produit~
+    +GalerieModel(produitService: IProduitService, panierService: PanierService)
+    +OnGet() : void
+    +OnPostAddToCart(id: int) : IActionResult
   }
-  note right of Produit : Fichier : Models/Produit.cs
-
-  class LignePanier {
-    +int ProduitId
-    +int Quantite
+  class "PanierModel" as PanierModel {
+    +Lignes : List~LigneAffichee~
+    +Total : decimal
+    +PanierModel(panierService: PanierService, db: AppDbContext)
+    +OnGet() : void
+    +OnPostModifyQuantity(id: int, quantite: int?) : IActionResult
+    +OnPostRemoveFromCart(id: int) : IActionResult
   }
-  note right of LignePanier : Fichier : Models/LignePanier.cs\nDonnées du cookie, pas une table SQL.
-
-  class Client {
-    +int Id
-    +string NomComplet
-    +string Email
-    +string MotDePasseHash
-    +string AdresseLivraison
-    +string? Telephone
-    +DateTime DateCreation
-    +RoleUtilisateur Role
-    +string ObtenirPrenom()
-    +bool EstAdmin()
+  class "PanierModel.LigneAffichee" as PanierModel_LigneAffichee <<record>> {
+    +Produit : Produit
+    +Quantite : int
+    +SousTotal : decimal
+    +LigneAffichee(Produit: Produit, Quantite: int)
   }
-  note right of Client : Fichier : Models/Client.cs\nModèle conservé dans le contexte existant.
-
-  class Commande {
-    +int Id
-    +string NumeroCommande
-    +string EmailClient
-    +DateTime DateCommande
-    +StatutCommande Statut
-    +decimal Total
-    +List~LigneCommande~ Lignes
+  class "CrudModel" as CrudModel {
+    -service : IProduitService
+    -images : ImageService
+    +Produits : List~Produit~
+    +Produit : Produit
+    +Image : IFormFile?
+    +ModeEdition : bool
+    +CrudModel(service: IProduitService, images: ImageService)
+    +OnGet() : void
+    +OnPostAjouter() : IActionResult
+    +OnGetModifier(id: int) : IActionResult
+    +OnPostModifier() : IActionResult
+    +OnPostSupprimer(id: int) : IActionResult
+    -EnregistrerImageSiPresente() : bool
+    -RetourAvecProduits() : IActionResult
+    -ChargerProduits() : void
   }
-  class LigneCommande {
-    +int Id
-    +int CommandeId
-    +Commande? Commande
-    +int? ProduitId
-    +Produit? Produit
-    +string NomProduit
-    +decimal PrixUnitaire
-    +int Quantite
-    +decimal CalculerSousTotal()
+  class "Pages.IndexModel" as Pages_IndexModel {
+    +OnGet() : void
   }
-  enum RoleUtilisateur { Client; Admin }
-  enum StatutCommande { Validee; EnPreparation; Prete }
-  note bottom of Commande : Fichiers : Models/Commande.cs\nCe sont des modèles du schéma historique; aucun flux de commande n’est utilisé ici.
-  note bottom of RoleUtilisateur : Fichier : Models/RoleUtilisateur.cs
-  note bottom of StatutCommande : Fichier : Models/StatutCommande.cs
 }
 
-package "Data" {
-  class AppDbContext {
-    +AppDbContext(DbContextOptions~AppDbContext~ options)
-    +DbSet~Produit~ Produits
-    +DbSet~Commande~ Commandes
-    +DbSet~LigneCommande~ LignesCommande
-    #void OnModelCreating(ModelBuilder modelBuilder)
+package "Pages.Produits" {
+  class "CreateModel" as CreateModel {
+    +Produit : Produit
+    +ImageFile : IFormFile?
+    +CreateModel(db: ApplicationDbContext, images: ImageService)
+    +OnPostAsync() : Task~IActionResult~
   }
-  note right of AppDbContext : Fichier : Data/AppDbContext.cs
-
-  class ApplicationDbContext {
-    +ApplicationDbContext(DbContextOptions~ApplicationDbContext~ options)
-    +DbSet~Produit~ Produits
-    +DbSet~Client~ Clients
-    +DbSet~Commande~ Commandes
-    #void OnModelCreating(ModelBuilder modelBuilder)
-    +int SaveChanges(bool acceptAllChangesOnSuccess)
-    +Task~int~ SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken)
-    -void RemplirDescription()
+  class "EditModel" as EditModel {
+    +Produit : Produit
+    +ImageFile : IFormFile?
+    +EditModel(db: ApplicationDbContext, images: ImageService)
+    +OnGetAsync(id: int) : Task~IActionResult~
+    +OnPostAsync() : Task~IActionResult~
   }
-  note right of ApplicationDbContext : Fichier : Data/ApplicationDbContext.cs\nLes pages /Produits utilisent ce contexte.
+  class "DeleteModel" as DeleteModel {
+    +Produit : Produit
+    +DeleteModel(db: ApplicationDbContext)
+    +OnGetAsync(id: int) : Task~IActionResult~
+    +OnPostAsync(id: int) : Task~IActionResult~
+  }
+  class "DetailsModel" as DetailsModel {
+    +Produit : Produit
+    +DetailsModel(db: ApplicationDbContext)
+    +OnGetAsync(id: int) : Task~IActionResult~
+  }
+  class "Pages.Produits.IndexModel" as Pages_Produits_IndexModel {
+    +SearchNom : string?
+    +PrixMax : decimal?
+    +EtatStock : string?
+    +Produits : List~Produit~
+    +IndexModel(db: ApplicationDbContext)
+    +OnGetAsync() : Task
+  }
 }
 
 package "Services" {
-  interface IProduitService {
-    +List~Produit~ GetAll()
-    +Produit? GetById(int id)
-    +void Ajouter(Produit produit)
-    +void Modifier(Produit produit)
-    +void Supprimer(int id)
+  interface "IProduitService" as IProduitService {
+    +GetAll() : List~Produit~
+    +GetById(id: int) : Produit?
+    +Ajouter(produit: Produit) : void
+    +Modifier(produit: Produit) : void
+    +Supprimer(id: int) : void
   }
-  note right of IProduitService : Fichier : Services/IProduitService.cs
-
-  class ProduitService {
-    -AppDbContext c
-    +List~Produit~ GetAll()
-    +Produit? GetById(int id)
-    +void Ajouter(Produit produit)
-    +void Modifier(Produit produit)
-    +void Supprimer(int id)
+  class "ProduitService" as ProduitService {
+    -c : AppDbContext
+    +ProduitService(c: AppDbContext)
+    +GetAll() : List~Produit~
+    +GetById(id: int) : Produit?
+    +Ajouter(produit: Produit) : void
+    +Modifier(produit: Produit) : void
+    +Supprimer(id: int) : void
   }
-  note right of ProduitService : Fichier : Services/ProduitService.cs
-
-  class ImageService {
-    -IWebHostEnvironment environment
-    +string Enregistrer(IFormFile image)
-    -bool SignatureValide(ReadOnlySpan~byte~ b, string ext)
+  class "ImageService" as ImageService {
+    {static} -Extensions : HashSet~string~
+    +ImageService(environment: IWebHostEnvironment)
+    +Enregistrer(image: IFormFile) : string
+    {static} -SignatureValide(b: ReadOnlySpan~byte~, ext: string) : bool
   }
-  note right of ImageService : Fichier : Services/ImageService.cs
-
-  class PanierService {
-    -const string NomCookie
-    +const int QuantiteMax
-    +List~LignePanier~ GetPanier()
-    +bool Ajouter(int produitId)
-    +void ModifierQuantite(int produitId, int quantite)
-    +void Supprimer(int produitId)
-    +int GetNombreArticles()
-    -void Sauver(List~LignePanier~ lignes)
+  class "PanierService" as PanierService {
+    {static} -NomCookie : string = "Panier"
+    {static} +QuantiteMax : int = 99
+    +PanierService(accessor: IHttpContextAccessor, db: AppDbContext)
+    +GetPanier() : List~LignePanier~
+    +Ajouter(produitId: int) : bool
+    +ModifierQuantite(produitId: int, quantite: int) : void
+    +Supprimer(produitId: int) : void
+    +GetNombreArticles() : int
+    -Sauver(lignes: List~LignePanier~) : void
   }
-  note right of PanierService : Fichier : Services/PanierService.cs
 }
 
-package "Pages - namespace WebApplication1.Pages" {
-  class GalerieModel {
-    +List~Produit~ Produits
-    +void OnGet()
-    +IActionResult OnPostAddToCart(int id)
+package "Data" {
+  class "AppDbContext" as AppDbContext {
+    +Produits : DbSet~Produit~
+    +Commandes : DbSet~Commande~
+    +LignesCommande : DbSet~LigneCommande~
+    +AppDbContext(options: DbContextOptions~AppDbContext~)
+    #OnModelCreating(modelBuilder: ModelBuilder) : void
   }
-  note right of GalerieModel : Fichier : Pages/Galerie.cshtml.cs
-
-  class PanierModel {
-    +List~LigneAffichee~ Lignes
-    +decimal Total
-    +void OnGet()
-    +IActionResult OnPostModifyQuantity(int id, int? quantite)
-    +IActionResult OnPostRemoveFromCart(int id)
+  class "ApplicationDbContext" as ApplicationDbContext {
+    +Produits : DbSet~Produit~
+    +Clients : DbSet~Client~
+    +Commandes : DbSet~Commande~
+    +ApplicationDbContext(options: DbContextOptions~ApplicationDbContext~)
+    #OnModelCreating(modelBuilder: ModelBuilder) : void
+    +SaveChanges(acceptAllChangesOnSuccess: bool) : int
+    +SaveChangesAsync(acceptAllChangesOnSuccess: bool, cancellationToken: CancellationToken = default) : Task~int~
+    -RemplirDescription() : void
   }
-  note right of PanierModel : Fichier : Pages/Panier.cshtml.cs
-
-  class LigneAffichee {
-    +Produit Produit
-    +int Quantite
-    +decimal SousTotal
-  }
-  note right of LigneAffichee : Type imbriqué dans Pages/Panier.cshtml.cs
-
-  class CrudModel {
-    -IProduitService service
-    -ImageService images
-    +List~Produit~ Produits
-    +Produit Produit
-    +IFormFile? Image
-    +bool ModeEdition
-    +void OnGet()
-    +IActionResult OnPostAjouter()
-    +IActionResult OnGetModifier(int id)
-    +IActionResult OnPostModifier()
-    +IActionResult OnPostSupprimer(int id)
-  }
-  note right of CrudModel : Fichier : Pages/Crud.cshtml.cs
-
-  class "Pages.IndexModel" as HomeIndexModel {
-    +void OnGet()
-  }
-  note right of HomeIndexModel : Fichier : Pages/Index.cshtml.cs
 }
 
-package "Pages - namespace WebApplication1.Pages.Produits" {
-  class CreateModel {
-    -ApplicationDbContext db
-    -ImageService images
-    +Produit Produit
-    +IFormFile? ImageFile
-    +Task~IActionResult~ OnPostAsync()
+package "Models" {
+  class "Produit" as Produit {
+    +Id : int
+    +Nom : string
+    +Description : string
+    +Prix : decimal
+    +ImageUrl : string
+    +Stock : int
+    +Categorie : string
+    +EstDisponible(quantite: int = 1) : bool
+    +RetirerDuStock(quantite: int) : void
+    +RestaurerStock(quantite: int) : void
+    +ObtenirSourceImage() : string
   }
-  note right of CreateModel : Fichier : Pages/Produits/Create.cshtml.cs
-
-  class EditModel {
-    -ApplicationDbContext db
-    -ImageService images
-    +Produit Produit
-    +IFormFile? ImageFile
-    +Task~IActionResult~ OnGetAsync(int id)
-    +Task~IActionResult~ OnPostAsync()
+  class "LignePanier" as LignePanier <<record>> {
+    +ProduitId : int
+    +Quantite : int
+    +LignePanier(ProduitId: int, Quantite: int)
   }
-  note right of EditModel : Fichier : Pages/Produits/Edit.cshtml.cs
-
-  class DeleteModel {
-    -ApplicationDbContext db
-    +Produit Produit
-    +Task~IActionResult~ OnGetAsync(int id)
-    +Task~IActionResult~ OnPostAsync(int id)
+  class "Client" as Client {
+    +Id : int
+    +NomComplet : string
+    +Email : string
+    +MotDePasseHash : string
+    +AdresseLivraison : string
+    +Telephone : string?
+    +DateCreation : DateTime
+    +Role : RoleUtilisateur
+    +ObtenirPrenom() : string
+    +EstAdmin() : bool
   }
-  note right of DeleteModel : Fichier : Pages/Produits/Delete.cshtml.cs
-
-  class DetailsModel {
-    -ApplicationDbContext db
-    +Produit Produit
-    +Task~IActionResult~ OnGetAsync(int id)
+  class "Commande" as Commande {
+    +Id : int
+    +NumeroCommande : string
+    +EmailClient : string
+    +DateCommande : DateTime
+    +Statut : StatutCommande
+    +Total : decimal
+    +Lignes : List~LigneCommande~
   }
-  note right of DetailsModel : Fichier : Pages/Produits/Details.cshtml.cs
-
-  class "Pages.Produits.IndexModel" as ProductsIndexModel {
-    -ApplicationDbContext db
-    +string? SearchNom
-    +decimal? PrixMax
-    +string? EtatStock
-    +List~Produit~ Produits
-    +Task OnGetAsync()
+  class "LigneCommande" as LigneCommande {
+    +Id : int
+    +CommandeId : int
+    +Commande : Commande?
+    +ProduitId : int?
+    +Produit : Produit?
+    +NomProduit : string
+    +PrixUnitaire : decimal
+    +Quantite : int
+    +CalculerSousTotal() : decimal
   }
-  note right of ProductsIndexModel : Fichier : Pages/Produits/Index.cshtml.cs
+  enum "RoleUtilisateur" as RoleUtilisateur {
+    Client
+    Admin
+  }
+  enum "StatutCommande" as StatutCommande {
+    Validee
+    EnPreparation
+    Prete
+  }
+  class "ErrorViewModel" as ErrorViewModel {
+    +RequestId : string?
+    +ShowRequestId : bool
+  }
 }
 
-IProduitService <|.. ProduitService
-ProduitService --> AppDbContext : lit et modifie les produits
-AppDbContext "1" --> "0..*" Produit : Produits
-ApplicationDbContext "1" --> "0..*" Produit : Produits
-AppDbContext "1" --> "0..*" Commande : Commandes
-AppDbContext "1" --> "0..*" LigneCommande : LignesCommande
-ApplicationDbContext "1" --> "0..*" Client : Clients
-ApplicationDbContext "1" --> "0..*" Commande : Commandes
+package "ASP.NET Core et EF Core" {
+  class "PageModel" as PageModel <<framework>> {
+  }
+  class "DbContext" as DbContext <<framework>> {
+  }
+}
+
+Pages_IndexModel --|> PageModel
+CrudModel --|> PageModel
+GalerieModel --|> PageModel
+PanierModel --|> PageModel
+CreateModel --|> PageModel
+EditModel --|> PageModel
+DeleteModel --|> PageModel
+DetailsModel --|> PageModel
+Pages_Produits_IndexModel --|> PageModel
+AppDbContext --|> DbContext
+ApplicationDbContext --|> DbContext
+ProduitService ..|> IProduitService
+ProduitService ..> AppDbContext
+PanierService ..> AppDbContext
+PanierService ..> LignePanier
+CrudModel ..> IProduitService
+CrudModel ..> ImageService
+GalerieModel ..> IProduitService
+GalerieModel ..> PanierService
+PanierModel ..> PanierService
+PanierModel ..> AppDbContext
+AppDbContext ..> Produit
+AppDbContext ..> Commande
+AppDbContext ..> LigneCommande
+ApplicationDbContext ..> Produit
+ApplicationDbContext ..> Commande
+ApplicationDbContext ..> Client
+Client ..> RoleUtilisateur
+Commande ..> StatutCommande
+CreateModel ..> ApplicationDbContext
+CreateModel ..> ImageService
+EditModel ..> ApplicationDbContext
+EditModel ..> ImageService
+DeleteModel ..> ApplicationDbContext
+DetailsModel ..> ApplicationDbContext
+Pages_Produits_IndexModel ..> ApplicationDbContext
+PanierModel -- "0..*" PanierModel_LigneAffichee : Lignes
+PanierModel_LigneAffichee -- "1" Produit : Produit
 Commande "1" *-- "0..*" LigneCommande : Lignes
-LigneCommande "0..*" --> "0..1" Produit
-
-GalerieModel --> IProduitService
-GalerieModel --> PanierService
-PanierModel --> PanierService
-PanierModel --> AppDbContext
-PanierModel "1" *-- "0..*" LigneAffichee
-LigneAffichee --> Produit
-CrudModel --> IProduitService
-CrudModel --> ImageService
-CreateModel --> ApplicationDbContext
-CreateModel --> ImageService
-EditModel --> ApplicationDbContext
-EditModel --> ImageService
-DeleteModel --> ApplicationDbContext
-DetailsModel --> ApplicationDbContext
-ProductsIndexModel --> ApplicationDbContext
-CreateModel ..> Produit
-EditModel ..> Produit
-DeleteModel ..> Produit
-DetailsModel ..> Produit
-ProductsIndexModel ..> Produit
-PanierService --> AppDbContext : valide les identifiants
-PanierService "1" o-- "0..*" LignePanier : JSON du cookie
-
-note bottom of PanierService
-  Le panier n’est pas une table ni une entité EF.
-  Le cookie stocke les IDs et quantités uniquement.
-end note
+LigneCommande "0..*" --> "0..1" Produit : Produit
+PanierModel +-- PanierModel_LigneAffichee
 @enduml
