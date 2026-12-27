@@ -1,6 +1,7 @@
 services:
   frontend:
     build: ./frontend
+    # Port de la machine hôte vers le port de Nginx.
     ports:
       - "3000:80"
     depends_on:
@@ -13,5 +14,6 @@ services:
     networks:
       - musique
 
+# Réseau partagé pour les requêtes de Nginx vers Express.
 networks:
   musique:

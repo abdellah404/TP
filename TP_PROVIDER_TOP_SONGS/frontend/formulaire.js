@@ -4,11 +4,13 @@ const liste = document.getElementById('top-musiques');
 const modele = document.getElementById('modele-musique');
 
 async function chargerMusiques() {
+  // Évite de lancer un autre chargement pendant la requête en cours.
   choixProvider.disabled = true;
   statut.textContent = 'Chargement du classement…';
   liste.replaceChildren();
 
   try {
+    // Nginx relaie cette requête vers Express.
     const reponse = await fetch('/musiques?provider=' + choixProvider.value);
 
     if (!reponse.ok) {
@@ -17,6 +19,7 @@ async function chargerMusiques() {
 
     const musiques = await reponse.json();
 
+    // Réutilise le modèle HTML de carte pour chaque titre reçu.
     for (const musique of musiques) {
       const carte = modele.content.cloneNode(true);
       carte.querySelector('img').src = musique.image;
