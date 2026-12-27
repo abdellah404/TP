@@ -1,10 +1,9 @@
 FROM node:22-alpine
 WORKDIR /app
 COPY package.json ./
-RUN npm install 
+RUN npm install --omit=dev
 COPY server.js ./
-COPY public ./public
-RUN chown -R node:node /app
+COPY providers ./providers
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Top 10 des chansons</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Top 10 des chansons</h1>
+  <label for="provider">Plateforme</label>
+  <select id="provider">
+    <option value="itunes">iTunes (Apple Music)</option>
+    <option value="deezer">Deezer</option>
+  </select>
+  <p id="statut" role="status"></p>
+  <div id="top-musiques"></div>
+  <template id="modele-musique">
+    <article class="carte-musique">
+      <img alt="" loading="lazy">
+      <div class="informations-musique">
+        <strong class="position-musique"></strong>
+        <h2></h2>
+        <p></p>
+        <a target="_blank" rel="noopener noreferrer">Écouter</a>
+      </div>
+    </article>
+  </template>
+  <script src="formulaire.js"></script>
+</body>
+</html>
