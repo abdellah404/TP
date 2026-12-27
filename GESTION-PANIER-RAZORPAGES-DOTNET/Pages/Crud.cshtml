@@ -1,0 +1,80 @@
+@page
+@model WebApplication1.Pages.CrudModel
+
+@{
+    ViewData["Title"] = "Administration des produits";
+}
+
+<h1>Administration des produits</h1>
+
+<section class="panel">
+    <h2>@(Model.ModeEdition ? "Modifier un produit" : "Ajouter un produit")</h2>
+    <form method="post" enctype="multipart/form-data" class="formulaire"
+          asp-page-handler="@(Model.ModeEdition ? "Modifier" : "Ajouter")">
+        <div asp-validation-summary="ModelOnly" class="erreur"></div>
+        <input type="hidden" asp-for="Produit.Id" />
+
+        <label asp-for="Produit.Nom">Nom</label>
+        <input asp-for="Produit.Nom" />
+        <span asp-validation-for="Produit.Nom" class="erreur"></span>
+
+        <label asp-for="Produit.Description">Description</label>
+        <textarea asp-for="Produit.Description"></textarea>
+        <span asp-validation-for="Produit.Description" class="erreur"></span>
+
+        <label asp-for="Produit.Prix">Prix (DH)</label>
+        <input asp-for="Produit.Prix" type="number" step="0.01" />
+        <span asp-validation-for="Produit.Prix" class="erreur"></span>
+
+        <label asp-for="Image">Image locale (JPG, PNG, WEBP, 5 Mo max)</label>
+        <input asp-for="Image" type="file" accept=".jpg,.jpeg,.png,.webp" />
+        <span asp-validation-for="Image" class="erreur"></span>
+
+        <div class="actions">
+            <button class="btn" type="submit">@(Model.ModeEdition ? "Modifier" : "Ajouter")</button>
+            <a class="btn btn-secondaire" asp-page="Crud">Annuler</a>
+        </div>
+    </form>
+</section>
+
+<h2 id="titre-produits">Produits existants</h2>
+<div class="tableau-conteneur" tabindex="0" role="region" aria-labelledby="titre-produits">
+    <table class="tableau">
+        <thead>
+            <tr>
+                <th scope="col">Image</th>
+                <th scope="col">Nom</th>
+                <th scope="col">Prix</th>
+                <th scope="col">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var produit in Model.Produits)
+            {
+                <tr>
+                    <td><img class="miniature" src="@produit.ImageUrl" alt="" /></td>
+                    <td>@produit.Nom</td>
+                    <td>@produit.Prix.ToString("0.00") DH</td>
+                    <td>
+                        <div class="actions">
+                            <a class="btn" asp-page-handler="Modifier" asp-route-id="@produit.Id">Modifier</a>
+                            <form method="post" asp-page-handler="Supprimer" asp-route-id="@produit.Id">
+                                <button class="btn btn-danger" type="submit"
+                                        onclick="return confirm('Supprimer ce produit ?')">Supprimer</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<details class="panel">
+    <summary>Comprendre les opérations CRUD</summary>
+    <p><b>CREATE</b> ajoute puis valide avec <code>c.Produits.Add(produit)</code> puis <code>c.SaveChanges()</code>.</p>
+    <p><b>READ</b> utilise LINQ avec <code>c.Produits.OrderBy(p =&gt; p.Nom).ToList()</code>.</p>
+    <p><b>UPDATE</b> modifie l’entité suivie par EF Core, puis appelle <code>SaveChanges()</code>.</p>
+    <p><b>DELETE</b> utilise <code>c.Produits.Remove(produit)</code> puis <code>c.SaveChanges()</code>.
+        Le service illustre SRP, DIP et les principes de Larman (faible couplage, forte cohésion).</p>
+</details>

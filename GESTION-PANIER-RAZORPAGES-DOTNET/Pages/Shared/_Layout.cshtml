@@ -1,0 +1,33 @@
+@inject WebApplication1.Services.PanierService Panier
+
+@{
+    var page = ViewContext.RouteData.Values["page"] as string;
+}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] — ProductGallery</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="nav">
+        <div class="nav-interieur">
+            <a asp-page="/Galerie" class="brand">ProductGallery</a>
+            <nav aria-label="Navigation principale">
+                <a asp-page="/Index" aria-current="@(page == "/Index" ? "page" : null)">Accueil</a>
+                <a asp-page="/Galerie" aria-current="@(page == "/Galerie" ? "page" : null)">Galerie</a>
+                <a asp-page="/Crud" aria-current="@(page == "/Crud" ? "page" : null)">Administration</a>
+                <a asp-page="/Panier" class="nav-panier" aria-current="@(page == "/Panier" ? "page" : null)">
+                    Mon panier <span class="compteur">@Panier.GetNombreArticles()</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+    <main class="contenu">
+        @RenderBody()
+    </main>
+</body>
+</html>

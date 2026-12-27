@@ -1,0 +1,90 @@
+@page
+@model WebApplication1.Pages.PanierModel
+@using System.Globalization
+@using WebApplication1.Services
+
+@{
+    ViewData["Title"] = "Mon panier";
+    var culture = CultureInfo.GetCultureInfo("fr-MA");
+}
+
+<section class="page-heading page-heading-courte">
+    <div>
+        <h1>Mon panier<span>.</span></h1>
+        <p>Vérifiez vos articles et ajustez les quantités.</p>
+    </div>
+    <a class="btn btn-clair" asp-page="/Galerie"><span aria-hidden="true">←</span> Retour à la galerie</a>
+</section>
+
+@if (TempData["Erreur"] is string erreur)
+{
+    <p class="alerte erreur" role="alert">@erreur</p>
+}
+
+@if (Model.Lignes.Count == 0)
+{
+    <section class="empty-state">
+        <h2>Votre panier est vide</h2>
+        <p>Parcourez la galerie pour ajouter des articles.</p>
+        <a class="btn" asp-page="/Galerie">Découvrir la galerie <span aria-hidden="true">↗</span></a>
+    </section>
+}
+else
+{
+    <div class="cart-layout">
+        <section class="cart-list" aria-label="Produits du panier">
+            @foreach (var ligne in Model.Lignes)
+            {
+                <article class="cart-item">
+                    <div class="cart-image">
+                        <img src="@ligne.Produit.ObtenirSourceImage()" alt="" />
+                    </div>
+                    <div class="cart-item-info">
+                        <h2>@ligne.Produit.Nom</h2>
+                        <p>@ligne.Produit.Prix.ToString("N2", culture) DH l’unité</p>
+                    </div>
+                    <form method="post"
+                          asp-page-handler="ModifyQuantity"
+                          asp-route-id="@ligne.Produit.Id"
+                          class="quantity-form">
+                        <label for="quantite-@ligne.Produit.Id">Quantité</label>
+                        <div class="quantity-control">
+                            <input id="quantite-@ligne.Produit.Id"
+                                   type="number"
+                                   name="quantite"
+                                   min="0"
+                                   max="@PanierService.QuantiteMax"
+                                   value="@ligne.Quantite"
+                                   required />
+                            <button class="btn btn-secondaire" type="submit"
+                                    aria-label="Mettre à jour la quantité de @ligne.Produit.Nom">
+                                Mettre à jour
+                            </button>
+                        </div>
+                    </form>
+                    <div class="cart-item-total">
+                        <span>Sous-total</span>
+                        <strong>@ligne.SousTotal.ToString("N2", culture) DH</strong>
+                    </div>
+                    <form method="post"
+                          asp-page-handler="RemoveFromCart"
+                          asp-route-id="@ligne.Produit.Id"
+                          class="remove-form">
+                        <button class="remove-button" type="submit"
+                                aria-label="Supprimer @ligne.Produit.Nom du panier">
+                            Supprimer
+                        </button>
+                    </form>
+                </article>
+            }
+        </section>
+        <aside class="cart-summary">
+            <h2>Récapitulatif</h2>
+            <div class="summary-total">
+                <span>Total</span>
+                <strong>@Model.Total.ToString("N2", culture) DH</strong>
+            </div>
+            <p>Votre panier est enregistré pendant 7 jours sur ce navigateur.</p>
+        </aside>
+    </div>
+}

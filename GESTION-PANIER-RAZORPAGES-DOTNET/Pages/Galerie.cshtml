@@ -1,0 +1,62 @@
+@page
+@model WebApplication1.Pages.GalerieModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Galerie";
+    var culture = CultureInfo.GetCultureInfo("fr-MA");
+}
+
+<section class="page-heading">
+    <div>
+        <h1>La galerie<span>.</span></h1>
+        <p>Découvrez le catalogue et retrouvez vos articles dans votre panier.</p>
+    </div>
+    <a class="btn btn-clair" asp-page="/Panier">Voir mon panier <span aria-hidden="true">↗</span></a>
+</section>
+
+@if (TempData["Message"] is string message)
+{
+    <p class="alerte succes" role="status">@message <a asp-page="/Panier">Ouvrir le panier</a></p>
+}
+
+@if (Model.Produits.Count == 0)
+{
+    <section class="empty-state">
+        <h2>Aucun produit pour le moment</h2>
+        <p>Les produits ajoutés au catalogue apparaîtront ici.</p>
+    </section>
+}
+else
+{
+    <section aria-labelledby="titre-catalogue">
+        <div class="titre-section">
+            <h2 id="titre-catalogue">Le catalogue</h2>
+            <span>@Model.Produits.Count @(Model.Produits.Count == 1 ? "produit" : "produits")</span>
+        </div>
+        <div class="grille-produits">
+            @foreach (var produit in Model.Produits)
+            {
+                <article class="carte-produit">
+                    <div class="image-wrap">
+                        <img src="@produit.ObtenirSourceImage()" alt="" loading="lazy" />
+                    </div>
+                    <div class="carte-contenu">
+                        <span class="product-category">@produit.Categorie</span>
+                        <h3>@produit.Nom</h3>
+                        <p class="description-produit">@produit.Description</p>
+                        <div class="carte-bas">
+                            <p class="prix">@produit.Prix.ToString("N2", culture) <span>DH</span></p>
+                            <form method="post" asp-page-handler="AddToCart" asp-route-id="@produit.Id">
+                                <button class="btn" type="submit"
+                                        aria-label="Ajouter @produit.Nom au panier">
+                                    Ajouter <span aria-hidden="true">+</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    </section>
+}

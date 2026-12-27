@@ -1,0 +1,17 @@
+@page
+@model WebApplication1.Pages.IndexModel
+
+@{
+    ViewData["Title"] = "Accueil";
+}
+
+<section class="page-heading">
+    <div>
+        <h1>ProductGallery<span>.</span></h1>
+        <p>Parcourez le catalogue ou gérez les produits et leurs images.</p>
+    </div>
+    <div class="actions">
+        <a class="btn btn-clair" asp-page="/Galerie">Voir la galerie <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-contour" asp-page="/Crud">Gérer les produits</a>
+    </div>
+</section>
