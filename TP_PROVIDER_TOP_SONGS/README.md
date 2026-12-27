@@ -17,7 +17,7 @@ Les deux services rejoignent le réseau `musique`. Le navigateur appelle `/musiq
 
 ## Diagramme de classes de conception
 
-![Diagramme de classes des modules JavaScript et du type Musique](TP_PROVIDER_TOP_SONGS/docs/diagramme-classes.png)
+![Diagramme de classes des modules JavaScript et du type Musique](docs/diagramme-classes.png)
 
 Le stéréotype `« module »` désigne un fichier JavaScript. Les flèches en pointillés indiquent les dépendances entre modules et vers le type de données `Musique`.
 
@@ -32,7 +32,7 @@ Le format commun permet à l’interface d’utiliser le même code d’affichag
 
 ## Diagramme de séquence de conception
 
-![Diagramme de séquence du chargement du Top 10 via Nginx et Express](TP_PROVIDER_TOP_SONGS/docs/diagramme-sequence.png)
+![Diagramme de séquence du chargement du Top 10 via Nginx et Express](docs/diagramme-sequence.png)
 
 1. L’utilisateur choisit Deezer ou iTunes. Le JavaScript de la page envoie `GET /musiques?provider=deezer` ou `GET /musiques?provider=itunes` à Nginx.
 2. Nginx relaie la requête à Express sur le réseau Docker `musique`.
