@@ -17,7 +17,7 @@ Les deux services rejoignent le réseau `musique`. Le navigateur appelle `/musiq
 
 ## Diagramme de classes de conception
 
-![Diagramme de classes des modules JavaScript et du type Musique](docs/diagramme-classes.png)
+![Diagramme de classes des modules JavaScript et du type Musique](TP_PROVIDER_TOP_SONGS/docs/diagramme-classes.png)
 
 Le stéréotype `« module »` désigne un fichier JavaScript. Les flèches en pointillés indiquent les dépendances entre modules et vers le type de données `Musique`.
 
