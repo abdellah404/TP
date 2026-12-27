@@ -32,7 +32,7 @@ Le format commun permet à l’interface d’utiliser le même code d’affichag
 
 ## Diagramme de séquence de conception
 
-![Diagramme de séquence du chargement du Top 10 via Nginx et Express](docs/diagramme-sequence.png)
+![Diagramme de séquence du chargement du Top 10 via Nginx et Express](TP_PROVIDER_TOP_SONGS/docs/diagramme-sequence.png)
 
 1. L’utilisateur choisit Deezer ou iTunes. Le JavaScript de la page envoie `GET /musiques?provider=deezer` ou `GET /musiques?provider=itunes` à Nginx.
 2. Nginx relaie la requête à Express sur le réseau Docker `musique`.
